@@ -22,7 +22,7 @@ target_compile_options(robotic_sim PRIVATE
     -Wno-gnu-anonymous-struct 
     -Wno-nested-anon-types
     -Wno-missing-field-initializers
-    -msse4.1
+    # -msse4.1
 )
 
 if(UNIX AND NOT APPLE)
