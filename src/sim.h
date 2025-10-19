@@ -4,6 +4,5 @@
 #include <unistd.h>
 #include "intrinsics.h"
 #include "sim_math.h"
-#include <raylib.h>
 #include <stdio.h>
 #endif 

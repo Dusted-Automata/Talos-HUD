@@ -178,12 +178,12 @@ union v4 {
     f32 E[4];
 };
 
-#define function static
+// #define function static
 
-#if !defined(internal)
-#define internal static
-#endif
-#define local_persist static
+// #if !defined(internal)
+// #define internal static
+// #endif
+// #define local_persist static
 #define global static
 #define TEMPORARY 
 
