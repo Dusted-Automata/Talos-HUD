@@ -4,14 +4,18 @@ project(robotic_sim C)
 set(CMAKE_C_STANDARD 99)
 
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
+set(CMAKE_RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/$<CONFIGURATION>")
+set(CMAKE_LIBRARY_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/$<CONFIGURATION>")
+
 
 find_package(raylib QUIET)
 
 file(GLOB_RECURSE SOURCES CONFIGURE_DEPENDS src/sim.c)
 
+add_subdirectory(thirdparty/SDL EXCLUDE_FROM_ALL)
 add_executable(robotic_sim ${SOURCES})
 
-target_link_libraries(robotic_sim PRIVATE raylib)
+target_link_libraries(robotic_sim PRIVATE SDL3::SDL3)
 target_include_directories(robotic_sim PRIVATE ${PROJECT_SOURCE_DIR}/src)
 target_compile_options(robotic_sim PRIVATE
     -Wall        # Enable most warnings
