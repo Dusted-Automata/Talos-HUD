@@ -1,11 +1,7 @@
-/* ========================================================================
-   $File: sim.c $
-   $Creator: Casey Muratori (ported to SDL3; C version) $
-   $Notice: (C) Copyright 2014 by Molly Rocket, Inc. All Rights Reserved. $
-   ======================================================================== */
+#include "sim.h"
+#include "socket.c"
 
 #include <SDL3/SDL.h>
-#include <SDL3/SDL_main.h>
 #include <stdio.h>
 #include <stdint.h>
 #include <sys/mman.h>
@@ -19,16 +15,6 @@
 #define internal        static
 #define local_persist   static
 #define global_variable static
-
-typedef int8_t   int8;
-typedef int16_t  int16;
-typedef int32_t  int32;
-typedef int64_t  int64;
-
-typedef uint8_t  uint8;
-typedef uint16_t uint16;
-typedef uint32_t uint32;
-typedef uint64_t uint64;
 
 typedef struct sdl_offscreen_buffer
 {
@@ -48,16 +34,6 @@ typedef struct sdl_window_dimension
 
 global_variable sdl_offscreen_buffer GlobalBackbuffer;
 
-/* ---------- Forward declarations ---------- */
-internal void SDLResizeTexture(sdl_offscreen_buffer *Buffer,
-                               SDL_Renderer *Renderer,
-                               int Width, int Height);
-internal void SDLUpdateWindow(SDL_Window *Window, SDL_Renderer *Renderer,
-                              sdl_offscreen_buffer Buffer);
-internal void RenderWeirdGradient(sdl_offscreen_buffer Buffer,
-                                  int BlueOffset, int GreenOffset);
-/* ------------------------------------------ */
-
 internal sdl_window_dimension
 SDLGetWindowDimension(SDL_Window *Window)
 {
@@ -67,16 +43,16 @@ SDLGetWindowDimension(SDL_Window *Window)
 }
 
 internal void
-RenderWeirdGradient(sdl_offscreen_buffer Buffer, int BlueOffset, int GreenOffset)
+RenderWeirdGradient(sdl_offscreen_buffer Buffer, u32 BlueOffset, u32 GreenOffset)
 {
-    uint8 *Row = (uint8 *)Buffer.Memory;
+    u8 *Row = (u8 *)Buffer.Memory;
     for (int Y = 0; Y < Buffer.Height; ++Y)
     {
-        uint32 *Pixel = (uint32 *)Row;
+        u32 *Pixel = (u32 *)Row;
         for (int X = 0; X < Buffer.Width; ++X)
         {
-            uint8 Blue  = (uint8)(X + BlueOffset);
-            uint8 Green = (uint8)(Y + GreenOffset);
+            u8 Blue  = (u8)(X + BlueOffset);
+            u8 Green = (u8)(Y + GreenOffset);
 
             // Make pixels fully opaque (alpha = 255) so the texture isn’t transparent.
             *Pixel++ = (Green << 8) | Blue;
@@ -86,8 +62,7 @@ RenderWeirdGradient(sdl_offscreen_buffer Buffer, int BlueOffset, int GreenOffset
 }
 
 internal void
-SDLResizeTexture(sdl_offscreen_buffer *Buffer, SDL_Renderer *Renderer,
-                 int Width, int Height)
+SDLResizeTexture(sdl_offscreen_buffer *Buffer, SDL_Renderer *Renderer, u32 Width, u32 Height)
 {
     int BytesPerPixel = 4;
 
@@ -121,12 +96,7 @@ SDLResizeTexture(sdl_offscreen_buffer *Buffer, SDL_Renderer *Renderer,
     Buffer->Height = Height;
     Buffer->Pitch  = Width * BytesPerPixel;
 
-    Buffer->Memory = mmap(0,
-                          (size_t)Width * (size_t)Height * (size_t)BytesPerPixel,
-                          PROT_READ | PROT_WRITE,
-                          MAP_PRIVATE | MAP_ANONYMOUS,
-                          -1,
-                          0);
+    Buffer->Memory = mmap(0, Width * Height * BytesPerPixel, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
     if (Buffer->Memory == MAP_FAILED)
     {
         Buffer->Memory = NULL;
@@ -228,8 +198,8 @@ int main(int argc, char *argv[])
     SDLResizeTexture(&GlobalBackbuffer, Renderer, Dimension.Width, Dimension.Height);
 
     bool Running = true;
-    int XOffset = 0;
-    int YOffset = 0;
+    u32 XOffset = 0;
+    u32 YOffset = 0;
 
     while (Running)
     {
