@@ -62,9 +62,6 @@ internal sdl_window_dimension
 SDLGetWindowDimension(SDL_Window *Window)
 {
     sdl_window_dimension Result;
-    Result.Width  = 0;
-    Result.Height = 0;
-
     SDL_GetWindowSize(Window, &Result.Width, &Result.Height);
     return Result;
 }
@@ -82,7 +79,7 @@ RenderWeirdGradient(sdl_offscreen_buffer Buffer, int BlueOffset, int GreenOffset
             uint8 Green = (uint8)(Y + GreenOffset);
 
             // Make pixels fully opaque (alpha = 255) so the texture isn’t transparent.
-            *Pixel++ = 0xFF000000u | ((uint32)Green << 8) | (uint32)Blue;
+            *Pixel++ = (Green << 8) | Blue;
         }
         Row += Buffer.Pitch;
     }
@@ -96,8 +93,7 @@ SDLResizeTexture(sdl_offscreen_buffer *Buffer, SDL_Renderer *Renderer,
 
     if (Buffer->Memory)
     {
-        munmap(Buffer->Memory,
-               (size_t)Buffer->Width * (size_t)Buffer->Height * (size_t)BytesPerPixel);
+        munmap(Buffer->Memory, Buffer->Width * Buffer->Height * BytesPerPixel);
         Buffer->Memory = NULL;
     }
     if (Buffer->Texture)
@@ -145,9 +141,9 @@ SDLUpdateWindow(SDL_Window *Window, SDL_Renderer *Renderer, sdl_offscreen_buffer
 
     SDL_UpdateTexture(Buffer.Texture, NULL, Buffer.Memory, Buffer.Pitch);
 
-    // Optional but nice: clear before drawing the new frame.
-    SDL_SetRenderDrawColor(Renderer, 0, 0, 0, SDL_ALPHA_OPAQUE);
-    SDL_RenderClear(Renderer);
+    // // Optional but nice: clear before drawing the new frame.
+    // SDL_SetRenderDrawColor(Renderer, 0, 0, 0, SDL_ALPHA_OPAQUE);
+    // SDL_RenderClear(Renderer);
 
     SDL_RenderTexture(Renderer, Buffer.Texture, NULL, NULL);
     SDL_RenderPresent(Renderer);
